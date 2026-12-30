@@ -15,3 +15,19 @@ module.exports.registerVehicleDetails = async(req,res) =>{
         });
     }
 }
+
+module.exports.getVehicleByVehicleNumberDetails = async(req,res) =>{
+    try{
+        const result = await vehicleRegistrationService.getVehicleByVehicleNumber(req.body);
+        return res.status(200).json({
+            success: true,
+            message: "Vehicle Details Fetched successfully",
+            data: result
+        });
+    }catch(err){
+        return res.status(err.statusCode || 500).json({
+            success: false,
+            message: err.message
+        });
+    }
+}

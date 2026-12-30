@@ -3,5 +3,6 @@ const vehicleRegistrationController = require("../controller/vehicleRegistration
 const router = express.Router();
 
 router.post("/register",vehicleRegistrationController.registerVehicleDetails);
+router.get("/searchByVehicleNumber",vehicleRegistrationController.getVehicleByVehicleNumberDetails);
 
 module.exports = router;
