@@ -1,7 +1,8 @@
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
-const {connectMongodb} = require("./config/db")
+const {connectMongodb} = require("./config/db");
+const mainRoute = require("../src/route");
 const app = express();
 require("dotenv").config()
 const PORT = 3500 || process.env.PORT;
@@ -15,7 +16,7 @@ const corsOptions = {
 app.use(express.json());
 app.use(helmet())
 app.use(cors(corsOptions));
-
+app.use("/api",mainRoute);
 async function startServer() {
     try{
         connectMongodb();

@@ -1,0 +1,7 @@
+const express = require("express");
+const vehicleRegistrationController = require("../controller/vehicleRegistration.controller");
+const router = express.Router();
+
+router.post("/register",vehicleRegistrationController.registerVehicleDetails);
+
+module.exports = router;
