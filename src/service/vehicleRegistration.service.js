@@ -133,3 +133,50 @@ module.exports.getVehicleByVehicleNumber = async (data) => {
     throw new ApiError(err.message, 500);
   }
 };
+
+module.exports.getAllVehicle = async (data) => {
+  try {
+    let { page = 1, limit = 10 } = data || {};
+    page = Number(page);
+    limit = Number(limit);
+    if (
+      !Number.isInteger(page) ||
+      !Number.isInteger(limit) ||
+      page < 1 ||
+      limit < 1
+    ) {
+      throw new ApiError("Invalid pagination parameters", 400);
+    }
+    if (limit > 100) {
+      throw new ApiError("Maximum limit allowed is 100", 400);
+    }
+
+    const skip = (page - 1) * limit;
+    const [vehicles, totalRecords] = await Promise.all([
+      vehicleRegistrationModel
+        .find({ isDeleted: false })
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+
+      vehicleRegistrationModel.countDocuments({ isDeleted: false }),
+    ]);
+
+    const totalPages = Math.ceil(totalRecords / limit);
+    return {
+      vehicles,
+      pagination: {
+        currentPage: page,
+        limit,
+        totalRecords,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1 && totalPages > 0,
+      },
+    };
+  } catch (err) {
+    console.log("Error While Getting Data By Vehicle...", err.message);
+    throw new ApiError(err.message, 500);
+  }
+};

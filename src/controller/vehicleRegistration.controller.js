@@ -31,3 +31,20 @@ module.exports.getVehicleByVehicleNumberDetails = async(req,res) =>{
         });
     }
 }
+
+module.exports.getAllVehicleDetails = async(req,res) =>{
+    try{
+        const result = await vehicleRegistrationService.getAllVehicle(req.query);
+        return res.status(200).json({
+            success: true,
+            message: "Vehicle Fetched successfully",
+            data: result.vehicles,
+            pagination: result.pagination
+        });
+    }catch(err){
+        return res.status(err.statusCode || 500).json({
+            success: false,
+            message: err.message
+        });
+    }
+}
