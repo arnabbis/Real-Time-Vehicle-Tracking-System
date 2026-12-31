@@ -58,7 +58,7 @@ module.exports.updateVehicleDetails = async (req, res) => {
       vehicleNumber,
       req.body,
     );
-    return res.status(200).json({
+    return res.status(201).json({
       success: true,
       message: "Vehicle updated successfully",
       data: result,
@@ -71,4 +71,20 @@ module.exports.updateVehicleDetails = async (req, res) => {
   }
 };
 
-
+module.exports.deleteVehicleDetails = async (req, res) => {
+  try {
+    const { vehicleNumber } = req.params;
+    const result =
+      await vehicleRegistrationService.deleteVehicle(vehicleNumber);
+    return res.status(200).json({
+      success: true,
+      message: "Vehicle Deleted successfully",
+      data: result,
+    });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};

@@ -264,7 +264,36 @@ module.exports.updateVehicle = async (vehicleNumber, data) => {
 
     return updateData;
   } catch (err) {
-    console.log("Error While Getting Data By Vehicle...", err.message);
+    console.log("Error While Updating Data By Vehicle...", err.message);
+    throw new ApiError(err.message, 500);
+  }
+};
+
+module.exports.deleteVehicle = async (data) => {
+  try {
+    const { vehicleNumber } = data || {};
+
+    if (typeof vehicleNumber !== "string" || vehicleNumber.trim() === "") {
+      throw new ApiError("Invalid vehicle number", 400);
+    }
+
+    const findVehcileAndDelete =
+      await vehicleRegistrationModel.findOneAndUpdate(
+        {
+          vehicleNumber: vehicleNumber.trim().toUpperCase(),
+          isDeleted: false,
+        },
+        { $set: { isDeleted: true } },
+        { new: true, runValidators: true },
+      );
+
+    if (!findVehcileAndDelete) {
+      throw new ApiError("Vehicle not found", 404);
+    }
+
+    return findVehicleAndDelete;
+  } catch (err) {
+    console.log("Error While Deleteing Vehicle...", err.message);
     throw new ApiError(err.message, 500);
   }
 };
