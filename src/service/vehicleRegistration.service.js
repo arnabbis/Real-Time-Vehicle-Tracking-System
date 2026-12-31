@@ -180,3 +180,91 @@ module.exports.getAllVehicle = async (data) => {
     throw new ApiError(err.message, 500);
   }
 };
+
+module.exports.updateVehicle = async (vehicleNumber, data) => {
+  try {
+    if (!vehicleNumber || typeof vehicleNumber !== "string") {
+      throw new ApiError("Valid vehicle number is required", 400);
+    }
+
+    if (!data || Object.keys(data).length == 0) {
+      throw new ApiError("Request body cannot be empty", 400);
+    }
+
+    const allowedFields = [
+      "vehicleName",
+      "vehicleType",
+      "driver",
+      "vendor",
+      "route",
+      "subRoute",
+      "isVehicleInMaintenance",
+    ];
+
+    const invalidFields = Object.keys(data).filter(
+      (keys) => !allowedFields.includes(keys),
+    );
+    if (invalidFields.length > 0) {
+      throw new ApiError(
+        `Fields cannot be updated: ${invalidFields.join(", ")}`,
+        400,
+      );
+    }
+    const updateData = {};
+    if (data.vehicleName !== undefined) {
+      if (typeof vehicleName !== "string" || !data.vehicleName.trim()) {
+        throw new ApiError("Invalid vehicle name", 400);
+      }
+      updateData.vehicleName = data.vehicleName.trim();
+    }
+
+    if (data.vehicleType !== undefined) {
+      if (typeof data.vehicleType !== "string") {
+        throw new ApiError("Invalid vehicle type", 400);
+      }
+
+      const vehicleType = data.vehicleType.trim().toUpperCase();
+      const allowedVehicleTypes = ["TRUCK", "VAN", "BIKE", "CAR"];
+      if (!allowedVehicleTypes.includes(vehicleType)) {
+        throw new ApiError("Invalid vehicle type", 400);
+      }
+      updateData.vehicleType = vehicleType;
+    }
+    const stringFields = ["driver", "vendor", "route", "subRoute"];
+    for (let ele of stringFields) {
+      if (data[ele] !== undefined) {
+        if (typeof data[ele] !== "string" || !data[ele].trim()) {
+          throw new ApiError(`Invalid ${ele}`, 400);
+        }
+        updateData[ele] = data[ele].trim();
+      }
+    }
+
+    if (data.isVehicleInMaintenance !== undefined) {
+      if (typeof data.isVehicleInMaintenance !== "boolean") {
+        throw new ApiError("isVehicleInMaintenance must be a boolean", 400);
+      }
+
+      updateData.isVehicleInMaintenance = data.isVehicleInMaintenance;
+    }
+
+    const updateVehicleDetails =
+      await vehicleRegistrationModel.findOneAndUpdate(
+        {
+          vehicleNumber: vehicleNumber.trim().toUpperCase(),
+          isDeleted: false,
+        },
+        { $set: updateData },
+        { new: true, runValidators: true },
+      );
+
+    if (!updateData) {
+      throw new ApiError("Vehicle not found", 404);
+    }
+
+    return updateData;
+  } catch (err) {
+    console.log("Error While Getting Data By Vehicle...", err.message);
+    throw new ApiError(err.message, 500);
+  }
+};
