@@ -69,6 +69,13 @@ module.exports.registerVehicle = async (data) => {
     return await createVehicle.save();
   } catch (err) {
     console.log("Error while creating vehicle...", err.message);
+    if (err instanceof ApiError) {
+      throw err;
+    }
+
+    if (err.code === 11000) {
+      throw new ApiError("Vehicle number already exists", 409);
+    }
     throw new ApiError(err.message, 500);
   }
 };
@@ -130,6 +137,9 @@ module.exports.getVehicleByVehicleNumber = async (data) => {
     return result;
   } catch (err) {
     console.log("Error While Getting Data By Vehicle...", err.message);
+    if (err instanceof ApiError) {
+      throw err;
+    }
     throw new ApiError(err.message, 500);
   }
 };
@@ -177,6 +187,9 @@ module.exports.getAllVehicle = async (data) => {
     };
   } catch (err) {
     console.log("Error While Getting Data By Vehicle...", err.message);
+    if (err instanceof ApiError) {
+      throw err;
+    }
     throw new ApiError(err.message, 500);
   }
 };
@@ -258,13 +271,16 @@ module.exports.updateVehicle = async (vehicleNumber, data) => {
         { new: true, runValidators: true },
       );
 
-    if (!updateData) {
+    if (!updateVehicleDetails) {
       throw new ApiError("Vehicle not found", 404);
     }
 
-    return updateData;
+    return updateVehicleDetails;
   } catch (err) {
     console.log("Error While Updating Data By Vehicle...", err.message);
+    if (err instanceof ApiError) {
+      throw err;
+    }
     throw new ApiError(err.message, 500);
   }
 };
@@ -294,6 +310,9 @@ module.exports.deleteVehicle = async (data) => {
     return findVehicleAndDelete;
   } catch (err) {
     console.log("Error While Deleteing Vehicle...", err.message);
+    if (err instanceof ApiError) {
+      throw err;
+    }
     throw new ApiError(err.message, 500);
   }
 };
