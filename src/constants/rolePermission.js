@@ -1,0 +1,27 @@
+const P = require("../constants/permission");
+
+const ROLE_PERMISSIONS = {
+  SUPER_ADMIN: Object.values(P),
+
+  ADMIN: [
+    P.VEHICLE_CREATE,
+    P.VEHICLE_VIEW,
+    P.VEHICLE_UPDATE,
+    P.VEHICLE_DELETE,
+    P.VEHICLE_ONBOARD,
+    P.VEHICLE_OFFBOARD,
+    P.VENDOR_CREATE,
+    P.VENDOR_VIEW,
+    P.VENDOR_UPDATE
+  ],
+
+  VEHICLE_MANAGER: [
+    P.VEHICLE_CREATE,
+    P.VEHICLE_VIEW,
+    P.VEHICLE_UPDATE,
+    P.VEHICLE_ONBOARD,
+    P.VEHICLE_VIEW_LIVE_LOCATION
+  ]
+};
+
+module.exports = ROLE_PERMISSIONS;
